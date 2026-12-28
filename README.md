@@ -2,23 +2,22 @@
 
 <p align="center">
   <a href="https://www.linkedin.com/in/davidskaff1/"><img src="assets/badge-linkedin.svg" alt="LinkedIn: davidskaff1" height="30"></a>&nbsp;
-  <img src="assets/badge-available.svg" alt="Available: January 2027" height="30">&nbsp;
+  <img src="assets/badge-available.svg" alt="Availability: Immediate" height="30">&nbsp;
   <img src="assets/badge-location.svg" alt="Work: U.S. (TN-eligible)" height="30">
 </p>
 
 ### About me
 
-I'm finishing an **MSc in Business Analytics at Ivey Business School** (December 2026). This summer I was a
-**Data Analyst Intern at Super.com**, where I worked across the whole data stack: building pipelines into
-Snowflake, shipping models to the production dbt repository, and analyzing funnels and cohorts to find out why
-conversion dropped and which acquisition channels were worth the investment. I finished with an A+ evaluation and
-a Transformative Impact Award.
+I earned my **MSc in Business Analytics** from **Ivey Business School** in December 2026. As a
+**Data Analyst Intern at Super.com**, I built pipelines that loaded data into Snowflake and contributed
+models to the production dbt repository. I also analyzed funnels and cohorts to understand why conversion
+dropped and which acquisition channels were worth the investment. I received an A+ evaluation and a
+Transformative Impact Award.
 
-I enjoy working across the whole data lifecycle: building reliable pipelines and warehouse models, turning data
-into metrics and analysis people can trust, and training and shipping machine learning models that improve real
-decisions. I'm looking for **data analyst, data engineer, data scientist, machine learning engineer and analytics
-engineer roles in the U.S., starting January 2027**. As a Canadian citizen, I'm eligible for a TN visa, so U.S.
-employers can hire me without H-1B sponsorship.
+I enjoy building reliable data pipelines and warehouse models, defining metrics teams can trust, and
+putting machine learning models into production. I'm looking for a U.S. role as a **data analyst, data engineer,
+data scientist, machine learning engineer, or analytics engineer** and can **start immediately**.
+As a Canadian citizen, I'm eligible for a TN visa, so U.S. employers can hire me without H-1B sponsorship.
 
 ### Featured projects
 
