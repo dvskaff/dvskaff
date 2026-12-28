@@ -275,13 +275,13 @@
     "gold_tables": 9
   },
   "chicago311": {
-    "warehouse": 5064284,
-    "requests_12m": 809603,
-    "median_days": 3.0369675925925925,
+    "warehouse": 5069402,
+    "requests_12m": 810499,
+    "median_days": 3.037256944444444,
     "tests": 74,
     "models": 16,
-    "within_7d": 0.5620940139796913,
-    "data_end": "2026-12-27"
+    "within_7d": 0.5621092684876847,
+    "data_end": "2026-12-28"
   },
   "community": {
     "came_back": 0.29090651958704566,
