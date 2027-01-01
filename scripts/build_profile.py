@@ -5,6 +5,9 @@ project publishes to GitHub Pages, redraws one SVG card per project in assets/, 
 "which project fits which role" table in the README, and stamps the refresh date. Standard library only, so the
 workflow needs no installs. If a project's site is briefly unavailable, its card keeps the last good numbers.
 
+The first refresh also updates the original README introduction and section titles.
+Afterward you can edit those sections directly in README.md.
+
     python scripts/build_profile.py            # fetch live results, rebuild everything
     python scripts/build_profile.py --offline  # rebuild from data/latest.json without fetching
 """
@@ -46,6 +49,11 @@ THEMES = {
 }
 
 TOOLKIT = [  # matches the skills on my resume; tools are added here once a project uses them
+    ("Strategy & consulting", [
+        "Business case analysis", "Financial analysis", "KPI development",
+        "Customer segmentation", "Root cause analysis", "Process improvement",
+        "Stakeholder presentations"
+    ]),
     ("Languages", ["SQL", "Python", "R", "JavaScript", "HTML", "CSS", "VBA"]),
     ("Machine learning & AI", ["scikit-learn", "XGBoost", "LightGBM", "PyTorch", "TensorFlow/Keras",
                                "Hugging Face Transformers", "llama.cpp", "Optuna", "SHAP", "Fairlearn"]),
@@ -437,11 +445,11 @@ def banner() -> str:
 <circle class="dot" cx="{ex}" cy="{ey}" r="6" fill="#f2804f"/>
 {t(1060, 64, "forecast", 14, "#f2b597", anchor="middle")}
 {t(70, 118, "David Skaff", 58, "#ffffff", bold=True)}
-{t(72, 166, "Data Science · Machine Learning · Data & Analytics Engineering", 20, "#cfe3fb")}
+{t(72, 166, "Business Strategy · Consulting · Data Science & Engineering", 20, "#cfe3fb")}
 {t(72, 214, "MSc Business Analytics, Ivey Business School", 19, "#9dbde3")}
-{t(72, 244, "Data Analyst Intern, Super.com (2026)", 19, "#9dbde3")}
+{t(72, 244, "Data Analyst Intern (Analytics Engineering), Super.com (2026)", 19, "#9dbde3")}
 """
-    return svg(W, H, body, "David Skaff: Data Science, Machine Learning, Data and Analytics Engineering")
+    return svg(W, H, body, "David Skaff: Business Strategy, Consulting, Data Science & Engineering")
 
 
 def badge(label: str, value: str, accent: str) -> str:
@@ -688,6 +696,74 @@ def toolkit(th: dict) -> str:
 
 
 # --------------------------------------------------------------------------- README sections
+# The first refresh updates only the old profile copy. The README remains editable.
+PREVIOUS_ABOUT = """I earned my **MSc in Business Analytics** from **Ivey Business School** in December 2026. As a
+**Data Analyst Intern at Super.com**, I built pipelines that loaded data into Snowflake and contributed
+models to the production dbt repository. I also analyzed funnels and cohorts to understand why conversion
+dropped and which acquisition channels were worth the investment. I received an A+ evaluation and a
+Transformative Impact Award.
+
+I enjoy building reliable data pipelines and warehouse models, defining metrics teams can trust, and
+putting machine learning models into production. I'm looking for a U.S. role as a **data analyst, data engineer,
+data scientist, machine learning engineer, or analytics engineer** and can **start immediately**.
+As a Canadian citizen, I'm eligible for a TN visa, so U.S. employers can hire me without H-1B sponsorship."""
+
+ABOUT = """I earned my **MSc in Business Analytics** from **Ivey Business School** in December 2026.
+My interests lie at the intersection of business strategy, analytics and technology,
+particularly in helping organizations identify growth opportunities, improve operational
+efficiency and make better investment decisions.
+
+As a **Data Analyst Intern (Analytics Engineering) at Super.com**, I investigated conversion
+declines, evaluated customer acquisition channels and analyzed marketing performance to
+inform investment decisions. I presented findings and recommendations to stakeholders
+weekly, built automated data pipelines into Snowflake and contributed models to the
+production dbt repository. I received an **A+ evaluation** and a **Transformative Impact Award**.
+
+I enjoy breaking down complex business problems, evaluating strategic alternatives and
+translating data into actionable recommendations. My technical experience spans statistical
+analysis, experimentation, data engineering and machine learning.
+
+I'm currently seeking **consulting, business strategy, business analysis, data analytics,
+data science, data engineering, analytics engineering and machine learning engineering
+opportunities in the U.S.** I'm available to **start immediately**.
+As a Canadian citizen, I'm open to pursuing TN status for qualifying roles."""
+
+PREVIOUS_OVERVIEW = """Ten end-to-end projects on real public data. Each one runs entirely on GitHub: tests on every push, scheduled
+data loads and retraining with GitHub Actions, and a live dashboard on GitHub Pages. Click a card to open it."""
+
+OVERVIEW = """Ten end-to-end projects exploring real-world business challenges across financial services,
+marketing, customer retention, transportation, energy and public policy. Each project
+combines quantitative analysis, technical implementation and interactive dashboards
+to support evidence-based decision-making.
+
+Every project runs entirely on GitHub, with automated testing, scheduled data loads,
+model retraining where applicable and live dashboards on GitHub Pages.
+Click any project card to explore it."""
+
+
+def update_profile_copy(text: str) -> str:
+    """Migrate the original intro once, without overwriting subsequent edits."""
+    marker = "<!-- profile:strategy-and-analytics-v1 -->"
+    if marker in text:
+        return text
+
+    text = text.replace(PREVIOUS_ABOUT, ABOUT, 1)
+    text = text.replace(PREVIOUS_OVERVIEW, OVERVIEW, 1)
+    text = text.replace(
+        'alt="David Skaff: Data Science, Machine Learning, Data and Analytics Engineering"',
+        'alt="David Skaff: Business Strategy, Consulting, Data Science &amp; Engineering"',
+        1,
+    )
+    text = text.replace("#### Projects by role\n", "#### Projects by business application and role\n", 1)
+    text = text.replace(
+        'alt="Toolkit: SQL, Python',
+        'alt="Toolkit: Business case analysis, financial analysis, KPI development, customer segmentation, '
+        'root cause analysis, process improvement, stakeholder presentations, SQL, Python',
+        1,
+    )
+    return text.replace("<!-- PROJECTS:START -->", marker + "\n<!-- PROJECTS:START -->", 1)
+
+
 def grid_markdown() -> str:
     """Two cards per row; each card opens the project's live site."""
     rows = []
@@ -699,11 +775,41 @@ def grid_markdown() -> str:
 
 
 def table_markdown() -> str:
-    head = "| Project | Best fit for | Links |\n|---|---|---|"
-    lines = [f"| **{p['card']['title']}** | {', '.join(r for r in ROLES if r in p['roles'])} | "
-             f"[{p['card']['link']}]({site(p['repo'])}) · [Code](https://github.com/{USER}/{p['repo']}) |"
-             for p in PROJECTS]
-    return head + "\n" + "\n".join(lines)
+    business = {
+        "ontario": ("How much power will Ontario need tomorrow?",
+                    "Strategy Analyst, Operations Consultant"),
+        "filings": ("Can analysts trust AI answers about SEC filings?",
+                    "Business Analyst, Technology Consultant"),
+        "complaints": ("Which complaints need human review?",
+                       "Operations Analyst, Technology Consultant"),
+        "mortgage": ("Do denial rates differ after accounting for credit factors?",
+                     "Risk Consultant, Business Analyst"),
+        "congestion": ("Did Manhattan's toll improve traffic speeds?",
+                       "Strategy Consultant, Policy Analyst"),
+        "email": ("Who should receive the next marketing email?",
+                  "Marketing Analyst, Growth Consultant"),
+        "flights": ("Where do flight delays start and how do they spread?",
+                    "Operations Analyst, Technology Consultant"),
+        "chicago311": ("Which departments take longest to resolve requests?",
+                       "BI Analyst, Operations Consultant"),
+        "community": ("Which early experiences predict a return visit?",
+                      "Product Analyst, Strategy Analyst"),
+        "citibike": ("How many daily trips should Citi Bike plan for next month?",
+                     "Operations Consultant, Business Analyst"),
+    }
+    rows = [
+        "| Project | Business question | Relevant roles | Links |",
+        "|---|---|---|---|",
+    ]
+    for p in PROJECTS:
+        question, roles = business.get(p["key"], (p["card"]["blurb"], ""))
+        technical = [r for r in ROLES if r in p["roles"]]
+        combined = ", ".join(filter(None, [roles, *technical]))
+        repo = p["repo"]
+        title = p["card"]["title"]
+        links = f"[Live]({site(repo)}) · [Code](https://github.com/{USER}/{repo})"
+        rows.append(f"| **{title}** | {question} | {combined} | {links} |")
+    return "\n".join(rows)
 
 
 def replace_block(text: str, name: str, body: str) -> str:
@@ -738,11 +844,11 @@ def build(stats: dict) -> None:
             old.unlink()
 
     stamp = date.today().strftime("%b %-d, %Y")
-    text = README.read_text()
+    text = update_profile_copy(README.read_text(encoding="utf-8"))
     text = replace_block(text, "PROJECTS", grid_markdown())
     text = replace_block(text, "ROLES", table_markdown())
     text = re.sub(r"(<!-- REFRESHED -->).*?(<!-- /REFRESHED -->)", lambda m: m.group(1) + stamp + m.group(2), text)
-    README.write_text(text)
+    README.write_text(text, encoding="utf-8")
     print(f"built {len(list(ASSETS.glob('*.svg')))} graphics, stamped {stamp} at {datetime.now(UTC):%H:%M} UTC")
 
 
